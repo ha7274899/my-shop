@@ -19,7 +19,9 @@
     body {
       margin: 0;
       font-family: "Pretendard", "Malgun Gothic", sans-serif;
-      background: var(--bg);
+      background:
+        linear-gradient(rgba(26, 18, 14, 0.55), rgba(26, 18, 14, 0.65)),
+        url("./bg.jpg") center / cover fixed no-repeat;
       color: var(--text);
     }
     header {
@@ -69,7 +71,9 @@
       padding: 0 20px 60px;
     }
     .banner {
-      background: linear-gradient(135deg, #4b231d, #8d3b2e);
+      background:
+        linear-gradient(135deg, rgba(42, 22, 16, 0.82), rgba(110, 48, 34, 0.72)),
+        url("./bg.jpg") center / cover no-repeat;
       color: #fff;
       border-radius: 18px;
       padding: 28px;
@@ -92,7 +96,8 @@
       .layout { grid-template-columns: 1fr; }
     }
     .panel {
-      background: var(--card);
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(6px);
       border: 1px solid var(--line);
       border-radius: 16px;
       padding: 16px;
@@ -342,234 +347,4 @@
       { id: 5, name: "참나무 나뭇잎", part: "나뭇잎·원목", category: "나뭇잎", price: 1500, stock: 999, icon: "🍃" },
       { id: 6, name: "벚꽃 나뭇잎", part: "나뭇잎·원목", category: "나뭇잎", price: 3000, stock: 500, icon: "🌸" },
       { id: 7, name: "참나무 원목", part: "나뭇잎·원목", category: "원목", price: 2500, stock: 999, icon: "🪵" },
-      { id: 8, name: "어두운 참나무 원목", part: "나뭇잎·원목", category: "원목", price: 4000, stock: 400, icon: "🌲" }
-    ];
-
-    let currentPart = "ALL";
-    let currentCategory = "ALL";
-    let cart = {};
-    let adminUnlocked = false;
-
-    function getWebhook() {
-      return localStorage.getItem(WEBHOOK_KEY) || "";
-    }
-    function getOrders() {
-      try { return JSON.parse(localStorage.getItem(ORDERS_KEY) || "[]"); }
-      catch { return []; }
-    }
-    function saveOrders(list) {
-      localStorage.setItem(ORDERS_KEY, JSON.stringify(list));
-    }
-
-    function updateWebhookBadge() {
-      const el = document.getElementById("webhookStatus");
-      const has = Boolean(getWebhook().trim());
-      el.textContent = has ? "디스코드 웹훅 연결됨" : "웹훅 미설정(관리자에서 등록)";
-    }
-
-    function setPartFilter(part) {
-      currentPart = part;
-      currentCategory = "ALL";
-      document.querySelectorAll(".cat-btn").forEach(b => b.classList.toggle("active", b.dataset.cat === "ALL"));
-      renderProducts();
-    }
-
-    function selectCategory(cat, btn) {
-      currentPart = "ALL";
-      currentCategory = cat;
-      document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
-      if (btn) btn.classList.add("active");
-      renderProducts();
-    }
-
-    function renderProducts() {
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      const filtered = PRODUCTS.filter(p => {
-        const partOk = currentPart === "ALL" || p.part === currentPart;
-        const catOk = currentCategory === "ALL" || p.category === currentCategory;
-        const qOk = !q || p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
-        return partOk && catOk && qOk;
-      });
-
-      const grid = document.getElementById("productGrid");
-      grid.innerHTML = filtered.map(p => `
-        <div class="card">
-          <div>
-            <span class="badge">${p.part} · ${p.category}</span>
-            <div class="thumb">${p.icon}</div>
-            <div style="font-weight:700;margin-top:8px;">${p.name}</div>
-            <div class="meta">재고 ${p.stock}개</div>
-          </div>
-          <div>
-            <div class="price">${p.price.toLocaleString()} G</div>
-            <div class="qty-row" style="margin-top:8px;">
-              <button onclick="changeQty(${p.id}, -1)">-1</button>
-              <button onclick="changeQty(${p.id}, 1)">+1</button>
-              <button onclick="changeQty(${p.id}, 10)">+10</button>
-              <button onclick="setMax(${p.id})">MAX</button>
-            </div>
-          </div>
-        </div>
-      `).join("") || "<p class='meta'>조건에 맞는 상품이 없습니다.</p>";
-    }
-
-    function changeQty(id, delta) {
-      const item = PRODUCTS.find(p => p.id === id);
-      if (!item) return;
-      const next = Math.max(0, Math.min(item.stock, (cart[id] || 0) + delta));
-      if (next === 0) delete cart[id];
-      else cart[id] = next;
-      renderCart();
-    }
-
-    function setMax(id) {
-      const item = PRODUCTS.find(p => p.id === id);
-      if (!item) return;
-      cart[id] = item.stock;
-      renderCart();
-    }
-
-    function renderCart() {
-      const entries = Object.entries(cart);
-      const list = document.getElementById("cartList");
-      if (!entries.length) {
-        list.innerHTML = "<p class='meta'>장바구니가 비어 있어요.</p>";
-        document.getElementById("cartCount").textContent = "0개";
-        document.getElementById("cartTotal").textContent = "0 G";
-        return;
-      }
-
-      let count = 0;
-      let total = 0;
-      list.innerHTML = entries.map(([id, qty]) => {
-        const p = PRODUCTS.find(x => x.id === Number(id));
-        const sub = p.price * qty;
-        count += qty;
-        total += sub;
-        return `
-          <div class="cart-item">
-            <div>
-              <strong>${p.name}</strong><br />
-              <span class="meta">${qty}개 × ${p.price.toLocaleString()} G</span>
-            </div>
-            <div style="text-align:right;">
-              <div><strong>${sub.toLocaleString()} G</strong></div>
-              <button style="padding:2px 6px;font-size:11px;" onclick="changeQty(${p.id}, -${qty})">삭제</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      document.getElementById("cartCount").textContent = `${count}개`;
-      document.getElementById("cartTotal").textContent = `${total.toLocaleString()} G`;
-    }
-
-    async function submitOrder() {
-      const buyer = document.getElementById("buyerName").value.trim();
-      const memo = document.getElementById("buyerMemo").value.trim();
-      const entries = Object.entries(cart);
-      const resultEl = document.getElementById("orderResult");
-
-      if (!entries.length) return (resultEl.textContent = "장바구니에 상품을 먼저 담아주세요.");
-      if (!buyer) return (resultEl.textContent = "인게임 닉네임 / 연락처를 입력해주세요.");
-
-      const items = entries.map(([id, qty]) => {
-        const p = PRODUCTS.find(x => x.id === Number(id));
-        return { name: p.name, category: p.category, qty, subtotal: p.price * qty };
-      });
-      const total = items.reduce((acc, cur) => acc + cur.subtotal, 0);
-
-      const order = {
-        id: "ORD-" + Date.now().toString().slice(-6),
-        createdAt: new Date().toLocaleString("ko-KR"),
-        buyer,
-        memo,
-        items,
-        total
-      };
-
-      const orders = getOrders();
-      orders.unshift(order);
-      saveOrders(orders);
-
-      const webhook = getWebhook().trim();
-      let discordMsg = " (웹훅 미설정으로 내 브라우저에만 저장됨)";
-
-      if (webhook) {
-        const lines = items.map(i => `• ${i.name} x${i.qty} (${i.subtotal.toLocaleString()} G)`).join("\n");
-        const payload = {
-          content: `🛒 **순삭상점 새 주문 (${order.id})**\n주문자: **${buyer}**\n총액: **${total.toLocaleString()} G**\n내역:\n${lines}${memo ? `\n메모: ${memo}` : ""}`
-        };
-        try {
-          const res = await fetch(webhook, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload)
-          });
-          discordMsg = res.ok ? " · 디스코드 전송 완료!" : " · 디스코드 전송 실패(웹훅 확인 필요)";
-        } catch {
-          discordMsg = " · 브라우저 CORS/네트워크로 디스코드 직접 전송이 막혔을 수 있습니다.";
-        }
-      }
-
-      cart = {};
-      document.getElementById("buyerName").value = "";
-      document.getElementById("buyerMemo").value = "";
-      renderCart();
-      resultEl.textContent = `주문 저장 완료(${order.id})${discordMsg}`;
-      if (adminUnlocked) renderOrders();
-    }
-
-    function openAdminModal() {
-      document.getElementById("adminModal").classList.add("open");
-      document.getElementById("webhookInput").value = getWebhook();
-      if (adminUnlocked) {
-        document.getElementById("adminLock").style.display = "none";
-        document.getElementById("adminContent").style.display = "block";
-        renderOrders();
-      }
-    }
-    function closeAdminModal() {
-      document.getElementById("adminModal").classList.remove("open");
-    }
-    function unlockAdmin() {
-      const pw = document.getElementById("adminPwInput").value;
-      if (pw !== ADMIN_PW) return alert("비밀번호가 틀렸습니다.");
-      adminUnlocked = true;
-      document.getElementById("adminLock").style.display = "none";
-      document.getElementById("adminContent").style.display = "block";
-      renderOrders();
-    }
-    function saveWebhook() {
-      localStorage.setItem(WEBHOOK_KEY, document.getElementById("webhookInput").value.trim());
-      updateWebhookBadge();
-      alert("웹훅 URL이 저장되었습니다.");
-    }
-    function renderOrders() {
-      const orders = getOrders();
-      const box = document.getElementById("ordersList");
-      if (!orders.length) {
-        box.innerHTML = "<p class='meta'>저장된 주문이 없습니다.</p>";
-        return;
-      }
-      box.innerHTML = orders.map(o => `
-        <div class="order-card">
-          <div><strong>${o.id}</strong> · ${o.createdAt}</div>
-          <div>주문자: <strong>${o.buyer}</strong> · 총액: <strong>${o.total.toLocaleString()} G</strong></div>
-          <div class="meta">${o.items.map(i => `${i.name} x${i.qty}`).join(", ")}</div>
-          ${o.memo ? `<div class="meta">메모: ${o.memo}</div>` : ""}
-        </div>
-      `).join("");
-    }
-    function clearOrders() {
-      if (!confirm("저장된 주문 내역을 모두 지울까요?")) return;
-      saveOrders([]);
-      renderOrders();
-    }
-
-    updateWebhookBadge();
-    renderProducts();
-    renderCart();
-  </script>
-</body>
-</html>
+      { id: 8, name: "어두운 참나무 원목", part: "나뭇잎·원목", category:
