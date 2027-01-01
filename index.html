@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>내 샵</title>
+  <style>
+    body { font-family: sans-serif; max-width: 800px; margin: 40px auto; padding: 0 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    .card { border: 1px solid #ddd; border-radius: 12px; padding: 16px; }
+    button { padding: 8px 12px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>MY SHOP</h1>
+  <p>장바구니: <span id="count">0</span>개</p>
+  <div class="grid">
+    <div class="card">
+      <h3>기본 티셔츠</h3>
+      <p>29,000원</p>
+      <button onclick="addCart()">담기</button>
+    </div>
+    <div class="card">
+      <h3>캔버스 백</h3>
+      <p>39,000원</p>
+      <button onclick="addCart()">담기</button>
+    </div>
+  </div>
+  <script>
+    let count = 0;
+    function addCart() {
+      count += 1;
+      document.getElementById('count').textContent = count;
+    }
+  </script>
+</body>
+</html>
