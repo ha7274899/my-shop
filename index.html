@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>순삭상점</title>
+  <style>
+    :root {
+      --bg: #faf6f3;
+      --card: #ffffff;
+      --line: #eadfd9;
+      --text: #2c221e;
+      --muted: #7a6a63;
+      --accent: #9e3333;
+      --accent-dark: #7d2424;
+      --soft: #fdf1ef;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Pretendard", "Malgun Gothic", sans-serif;
+      background:
+        linear-gradient(rgba(26, 18, 14, 0.55), rgba(26, 18, 14, 0.65)),
+        url("./bg.jpg") center / cover fixed no-repeat;
+      color: var(--text);
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255,255,255,0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-weight: 800;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .nav-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    button, select {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 12px;
+      cursor: pointer;
+      font-weight: 600;
+      font-family: inherit;
+    }
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    button.primary:hover { background: var(--accent-dark); }
+    .container {
+      max-width: 1320px;
+      margin: 20px auto;
+      padding: 0 20px 60px;
+    }
+    .banner {
+      background:
+        linear-gradient(135deg, rgba(42, 22, 16, 0.84), rgba(125, 36, 36, 0.74)),
+        url("./bg.jpg") center / cover no-repeat;
+      color: #fff;
+      border-radius: 18px;
+      padding: 26px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .banner h1 { margin: 0 0 6px; font-size: 26px; }
+    .banner p { margin: 0; opacity: 0.9; font-size: 14px; }
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      background: rgba(255,255,255,0.96);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px 20px;
+      margin-bottom: 18px;
+    }
+    .seller-list { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; }
+    .seller-item { display: flex; align-items: center; gap: 10px; }
+    .seller-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: #f3eae4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      overflow: hidden;
+    }
+    .seller-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .layout {
+      display: grid;
+      grid-template-columns: 220px 1fr 310px;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 1060px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(6px);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .side-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+      margin: 14px 0 8px;
+    }
+    .side-title:first-child { margin-top: 0; }
+    .cat-btn {
+      width: 100%;
+      text-align: left;
+      margin-bottom: 6px;
+      background: #fff;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 14px;
+    }
+    .cat-btn.active {
+      background: var(--soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 800;
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .pill-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill-btn {
+      border-radius: 999px;
+      padding: 7px 16px;
+      font-size: 13px;
+      background: #fff;
+    }
+    .pill-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .search-box {
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 13px;
+      min-width: 200px;
+    }
+    .sub-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .thumb-wrap {
+      position: relative;
+      height: 110px;
+      border-radius: 12px;
+      background: #f6efe9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 38px;
+      overflow: hidden;
+    }
+    .thumb-wrap img {
+      width: 68px;
+      height: 68px;
+      object-fit: contain;
+      image-rendering: pixelated;
+    }
+    .rate-tag {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 2px 7px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .domain-label { font-size: 12px; color: var(--muted); margin-top: 8px; }
+    .item-name { font-size: 15px; font-weight: 800; margin: 2px 0 6px; }
+    .price { font-size: 17px; font-weight: 800; color: var(--accent); }
+    .stock-dot { font-size: 12px; color: #2f7a47; margin-top: 2px; }
+    .stepper {
+      display: grid;
+      grid-template-columns: 36px 1fr 36px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .stepper button { border: none; border-radius: 0; padding: 6px 0; }
+    .stepper span {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      background: #fff;
+    }
+    .quick-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      margin-top: 6px;
+    }
+    .quick-row button { padding: 5px 2px; font-size: 11px; border-radius: 8px; }
+    .add-cart-btn {
+      width: 100%;
+      margin-top: 8px;
+      padding: 9px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    .add-cart-btn:hover { background: var(--accent-dark); }
+    .cart-item {
+      border-bottom: 1px dashed var(--line);
+      padding: 10px 0;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+    }
+    .summary-row { display: flex; justify-content: space-between; margin: 8px 0; font-size: 14px; }
+    .total { font-size: 18px; font-weight: 800; color: var(--accent); }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+    .field input, .field textarea {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-family: inherit;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .meta { font-size: 12px; color: var(--muted); }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 680px;
+      max-height: 86vh;
+      overflow: auto;
+      background: #fff;
+      border-radius: 18px;
+      padding: 20px;
+    }
+    .order-card {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fcfaf9;
+      font-size: 13px;
+    }
+    .receipt-box {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+      background: #fffdfb;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+    .receipt-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0;
+      font-size: 13px;
+    }
+    .receipt-table th, .receipt-table td {
+      border-bottom: 1px dashed var(--line);
+      padding: 6px 4px;
+      text-align: left;
+    }
+    .receipt-table th:last-child, .receipt-table td:last-child { text-align: right; }
+    .override-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+    .tab-row { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+    @media print {
+      body * { visibility: hidden; }
+      #receiptModal, #receiptModal * { visibility: visible; }
+      #receiptModal { position: static; background: none; padding: 0; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <div class="brand">⚡ 순삭상점</div>
+      <div class="nav-actions">
+        <span id="webhookStatus" class="badge">웹훅 미설정(관리자에서 등록)</span>
+        <button type="button" id="openReceiptBtn">내 주문 확인서</button>
+        <button type="button" id="refreshStatusBtn">상태 새로고침</button>
+        <button type="button" id="openAdminBtn" class="primary">관리자(주문내역)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="banner">
+      <div>
+        <h1>순삭상점</h1>
+        <p>왼쪽에서 각인석 등급·계약서를 고르고, 위쪽에서 채집·채광·해양·사냥 분야를 선택하세요.</p>
+      </div>
+    </section>
+
+    <section id="sellerStatusBar" class="status-bar">
+      <div>
+        <div style="font-weight:800;font-size:15px;">판매자 접속 현황</div>
+        <div id="sellerSubText" class="meta">서버 상태 확인 중...</div>
+      </div>
+      <div id="sellerList" class="seller-list"></div>
+    </section>
+
+    <div class="layout">
+      <aside class="panel">
+        <div class="side-title">상품 카테고리</div>
+        <button type="button" class="cat-btn active" data-side="ALL">🏪 전체 상품</button>
+        <button type="button" class="cat-btn" data-side="10%">🔹 10% 각인석</button>
+        <button type="button" class="cat-btn" data-side="20%">🔸 20% 각인석</button>
+        <button type="button" class="cat-btn" data-side="30%">💎 30% 각인석</button>
+        <button type="button" class="cat-btn" data-side="계약서">📜 계약서</button>
+
+        <div class="side-title">자원 · 기타</div>
+        <button type="button" class="cat-btn" data-side="나뭇잎·원목">🌿 나뭇잎 · 원목</button>
+      </aside>
+
+      <section class="panel">
+        <div class="top-bar">
+          <div class="pill-tabs" id="domainTabs">
+            <button type="button" class="pill-btn active" data-domain="ALL">전체</button>
+            <button type="button" class="pill-btn" data-domain="채집">채집</button>
+            <button type="button" class="pill-btn" data-domain="채광">채광</button>
+            <button type="button" class="pill-btn" data-domain="해양">해양</button>
+            <button type="button" class="pill-btn" data-domain="사냥">사냥</button>
+          </div>
+          <input id="searchInput" class="search-box" type="text" placeholder="품목 이름 검색" />
+        </div>
+
+        <div class="sub-bar">
+          <span id="countText">전체 0개</span>
+          <label style="cursor:pointer;">
+            <input type="checkbox" id="inStockOnly" /> 재고 있는 상품만
+          </label>
+        </div>
+
+        <div id="productGrid" class="grid"></div>
+      </section>
+
+      <aside class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <h3 style="margin:0;">장바구니</h3>
+          <span id="cartBadge" class="badge">0개</span>
+        </div>
+        <div id="cartList"><p class="meta">장바구니가 비어 있어요.</p></div>
+        <div class="summary-row">
+          <span>총 수량</span>
+          <strong id="cartCount">0개</strong>
+        </div>
+        <div class="summary-row total">
+          <span>결제 예상 금액</span>
+          <span id="cartTotal">0 G</span>
+        </div>
+
+        <hr style="border:none;border-top:1px solid var(--line);margin:14px 0;" />
+
+        <div class="field">
+          <label>인게임 닉네임 / 연락처</label>
+          <input id="buyerName" type="text" placeholder="예: 홍길동" />
+        </div>
+        <div class="field">
+          <label>요청사항</label>
+          <textarea id="buyerMemo" rows="2" placeholder="거래 시간, 채널 등"></textarea>
+        </div>
+        <button type="button" id="submitOrderBtn" class="primary" style="width:100%;padding:12px;">주문하기</button>
+        <p id="orderResult" class="meta" style="margin-top:8px;"></p>
+      </aside>
+    </div>
+  </main>
+
+  <!-- 일반 유저용 본인 주문 확인서 모달 -->
+  <div id="receiptModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 style="margin:0;">내 주문 확인서</h3>
+        <button type="button" id="closeReceiptBtn">닫기</button>
+      </div>
+      <div id="receiptBody"></div>
+      <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+        <button type="button" id="copyReceiptBtn">확인서 텍스트 복사</button>
+        <button type="button" id="printReceiptBtn" class="primary">인쇄 / PDF 저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 관리자 모달 -->
+  <div id="adminModal" class="modal-backdrop">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 style="margin:0;">관리자 전용</h3>
+        <button type="button" id="closeAdminBtn">닫기</button>
+      </div>
+
+      <div id="adminLock">
+        <div style="display:flex;gap:8px;">
+          <input id="adminPwInput" type="password" placeholder="비밀번호 입력" style="flex:1;padding:9px;border:1px solid var(--line);border-radius:10px;" />
+          <button type="button" id="unlockAdminBtn" class="primary">확인</button>
+        </div>
+      </div>
+
+      <div id="adminContent" style="display:none;">
+        <div class="field">
+          <label>판매자 접속 상태 수동 오버라이드 (명단 비공개 서버 대비)</label>
+          <div class="override-row">
+            <span>루트 (Rwoot)</span>
+            <select id="overrideRwoot">
+              <option value="auto">자동(서버 API)</option>
+              <option value="online">강제 접속 중</option>
+              <option value="offline">강제 접속 종료</option>
+            </select>
+          </div>
+          <div class="override-row">
+            <span>애플이 (aplei)</span>
+            <select id="overrideAplei">
+              <option value="auto">자동(서버 API)</option>
+              <option value="online">강제 접속 중</option>
+              <option value="offline">강제 접속 종료</option>
+            </select>
+          </div>
+          <button type="button" id="saveOverrideBtn">상태 설정 저장</button>
+        </div>
+
+        <hr style="border:none;border-top:1px solid var(--line);margin:14px 0;" />
+
+        <div class="field">
+          <label>디스코드 웹훅 URL (다른 유저 주문 알림 수신용)</label>
+          <div style="display:flex;gap:8px;">
+            <input id="webhookInput" type="text" placeholder="https://discord.com/api/webhooks/..." />
+            <button type="button" id="saveWebhookBtn" class="primary">저장</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>공용 주문함 API URL (선택 · Google Apps Script 등)</label>
+          <div style="display:flex;gap:8px;">
+            <input id="sharedApiInput" type="text" placeholder="https://script.google.com/macros/s/.../exec" />
+            <button type="button" id="saveSharedApiBtn">저장</button>
+          </div>
+          <p class="meta" style="margin:4px 0 0;">※ 브라우저 저장소만으로는 다른 사람 주문을 관리자 창에 불러올 수 없어, 디스코드 웹훅 또는 공용 API 연동을 권장합니다.</p>
+        </div>
+
+        <div class="tab-row" style="margin-top:14px;">
+          <button type="button" class="pill-btn active" id="tabLocalOrders">내 브라우저 주문</button>
+          <button type="button" class="pill-btn" id="tabSharedOrders">공용 주문함 불러오기</button>
+          <button type="button" id="clearOrdersBtn" style="margin-left:auto;">내 기록 삭제</button>
+        </div>
+        <div id="ordersList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var ADMIN_PW = "0709";
+      var WEBHOOK_KEY = "sunsak_discord_webhook";
+      var SHARED_API_KEY = "sunsak_shared_orders_api";
+      var ORDERS_KEY = "sunsak_orders_v1";
+      var OVERRIDE_KEY = "sunsak_seller_override_v1";
+
+      // 필요 시 기본 디스코드 웹훅을 여기에 넣으면 다른 브라우저에서도 바로 알림이 옵니다.
+      var DEFAULT_WEBHOOK_URL = "";
+      // 필요 시 Google Apps Script / REST API URL을 넣으면 관리자에서 전체 주문 조회가 가능합니다.
+      var DEFAULT_SHARED_API_URL = "";
+
+      var MC_SERVER_HOST = "ddingtycoon.kr";
+      var SELLERS = [
+        { key: "Rwoot", ign: "Rwoot", displayName: "루트", avatar: "" },
+        { key: "aplei", ign: "aplei", displayName: "애플이", avatar: "" }
+      ];
+
+      var lastServerSnapshot = {
+        online: false,
+        playerOnline: 0,
+        playerMax: 0,
+        names: new Set(),
+        hasList: false,
+        source: "none"
+      };
+
+      function getOverrides() {
+        try {
+          var parsed = JSON.parse(localStorage.getItem(OVERRIDE_KEY) || "{}");
+          return { Rwoot: parsed.Rwoot || "auto", aplei: parsed.aplei || "auto" };
+        } catch (e) {
+          return { Rwoot: "auto", aplei: "auto" };
+        }
+      }
+      function saveOverrides(val) { localStorage.setItem(OVERRIDE_KEY, JSON.stringify(val)); }
+
+      function normalizeName(raw) {
+        return String(raw || "").replace(/§[0-9a-fk-or]/gi, "").trim().toLowerCase();
+      }
+
+      function parseMcsrvstat(data) {
+        var names = new Set();
+        var players = data && data.players;
+        if (players) {
+          if (Array.isArray(players.list)) {
+            players.list.forEach(function (p) {
+              var n = normalizeName(typeof p === "string" ? p : (p && p.name));
+              if (n) names.add(n);
+            });
+          }
+          if (Array.isArray(players.sample)) {
+            players.sample.forEach(function (p) {
+              var n = normalizeName(p && p.name);
+              if (n) names.add(n);
+            });
+          }
+        }
+        return {
+          online: Boolean(data && data.online),
+          playerOnline: players && typeof players.online === "number" ? players.online : 0,
+          playerMax: players && typeof players.max === "number" ? players.max : 0,
+          names: names,
+          hasList: names.size > 0,
+          source: "mcsrvstat"
+        };
+      }
+
+      function parseMcstatus(data) {
+        var names = new Set();
+        var players = data && data.players;
+        if (players && Array.isArray(players.list)) {
+          players.list.forEach(function (p) {
+            var n = normalizeName(p && (p.name_clean || p.name_raw || p.name));
+            if (n) names.add(n);
+          });
+        }
+        return {
+          online: Boolean(data && data.online),
+          playerOnline: players && typeof players.online === "number" ? players.online : 0,
+          playerMax: players && typeof players.max === "number" ? players.max : 0,
+          names: names,
+          hasList: names.size > 0,
+          source: "mcstatus"
+        };
+      }
+
+      function renderSellerBar() {
+        var wrap = document.getElementById("sellerList");
+        var sub = document.getElementById("sellerSubText");
+        if (!wrap || !sub) return;
+        var overrides = getOverrides();
+        var snap = lastServerSnapshot;
+
+        var rows = SELLERS.map(function (s) {
+          var mode = overrides[s.key] || "auto";
+          var matched = snap.online && snap.names.has(normalizeName(s.ign));
+          var state = "offline", label = "접속 종료";
+          if (mode === "online") { state = "online"; label = "접속 중 (수동)"; }
+          else if (mode === "offline") { state = "offline"; label = "접속 종료 (수동)"; }
+          else if (matched) { state = "online"; label = "접속 중"; }
+          else if (snap.online && !snap.hasList && snap.playerOnline > 0) { state = "hidden"; label = "명단 비공개(서버 온라인)"; }
+          return { displayName: s.displayName, avatar: s.avatar, state: state, label: label };
+        });
+
+        var countText = snap.playerOnline + "/" + snap.playerMax;
+        if (!snap.online) sub.textContent = "서버 상태 확인 불가·오프라인 · 오프라인에도 주문 가능";
+        else if (!snap.hasList) sub.textContent = "서버 온라인 (" + countText + ") · 플레이어 명단 비공개";
+        else sub.textContent = "서버 온라인 (" + countText + ") · 실시간 확인 중";
+
+        wrap.innerHTML = rows.map(function (r) {
+          var color = r.state === "online" ? "#2f7a47" : (r.state === "hidden" ? "#b07d2b" : "#9e948e");
+          var avatarHtml = r.avatar
+            ? '<img src="' + r.avatar + '" alt="' + r.displayName + '" onerror="this.style.display=\'none\';" />'
+            : (r.displayName[0] || "?");
+          return (
+            '<div class="seller-item">' +
+              '<div class="seller-avatar">' + avatarHtml + '</div>' +
+              '<div><div style="font-weight:700;font-size:14px;">' + r.displayName + '</div>' +
+              '<div style="font-size:12px;color:' + color + ';">● ' + r.label + '</div></div>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      async function checkServerStatus() {
+        var host = encodeURIComponent(MC_SERVER_HOST.trim());
+        var snap = null;
+        try {
+          var r1 = await fetch("https://api.mcsrvstat.us/3/" + host, { cache: "no-store" });
+          if (r1.ok) snap = parseMcsrvstat(await r1.json());
+        } catch (e) {}
+        if (!snap || (!snap.online && !snap.hasList)) {
+          try {
+            var r2 = await fetch("https://api.mcstatus.io/v2/status/java/" + host, { cache: "no-store" });
+            if (r2.ok) {
+              var s2 = parseMcstatus(await r2.json());
+              if (s2.online || !snap) snap = s2;
+            }
+          } catch (e) {}
+        }
+        if (snap) lastServerSnapshot = snap;
+        renderSellerBar();
+      }
+
+      var DOMAIN_ITEMS = {
+        "채집": ["채집 강화", "채집 가속", "씨앗 행운", "과일 행운", "과일 가속", "빠른 농부", "작물 상자", "과일 바구니", "유성 낙하", "농부 룰렛", "원두 행운", "이슬 탐색", "금 가루 탐색", "대지의 눈"],
+        "채광": ["채광 강화", "채광 가속", "광물 행운", "유물 탐색", "코비 탐색", "빠른 광부", "정동석 코비", "광산 수레", "광부 룰렛", "광채 탐색", "심층의 눈"],
+        "해양": ["낚시 행운", "어획 강화", "조개 탐색", "어패 행운", "수중 호흡", "빠른 어부", "정령 고래", "가오리 인도", "어부 룰렛", "주화 탐색", "어선 보호", "반려어 탐색", "심해의 눈"],
+        "사냥": ["공격 강화", "공격 가속", "전리품 행운", "조각 탐색", "빠른 사냥꾼", "흔적 추적", "조각 공명", "흡인 사냥", "사냥꾼 룰렛", "모래 탐색", "맹수의 눈"]
+      };
+      var DOMAIN_RATE_IMAGES = {
+        "채집": { "10%": "./cowlq1.png", "20%": "./cowlq2.png", "30%": "./cowlq3.png" },
+        "채광": { "10%": "./corhkd1.png", "20%": "./corhkd2.png", "30%": "./corhkd3.png" },
+        "해양": { "10%": "./godid1.png", "20%": "./godid2.png", "30%": "./godid3.png" },
+        "사냥": { "10%": "./tksid1.png", "20%": "./tksid2.png", "30%": "./tksid3.png" }
+      };
+      var RATE_CONFIG = [
+        { rate: "10%", priceMul: 1, stock: 20, icon: "🔹" },
+        { rate: "20%", priceMul: 2.2, stock: 12, icon: "🔸" },
+        { rate: "30%", priceMul: 4, stock: 5, icon: "💎" }
+      ];
+      var CONTRACTS = [
+        { name: "번영계약서", domain: "채집", img: "./rPdirtj1.png", price: 120000, stock: 15, icon: "📜" },
+        { name: "파쇄계약서", domain: "채광", img: "./rPdirtj2.png", price: 120000, stock: 15, icon: "📜" },
+        { name: "만조계약서", domain: "해양", img: "./rPdirtj3.png", price: 120000, stock: 15, icon: "📜" },
+        { name: "정복계약서", domain: "사냥", img: "./rPdirtj4.png", price: 120000, stock: 15, icon: "📜" }
+      ];
+
+      var PRODUCTS = [], nextId = 1;
+      Object.keys(DOMAIN_ITEMS).forEach(function (domain) {
+        DOMAIN_ITEMS[domain].forEach(function (baseName, idx) {
+          var imgMap = DOMAIN_RATE_IMAGES[domain];
+          var basePrice = 40000 + idx * 5000;
+          RATE_CONFIG.forEach(function (rc) {
+            PRODUCTS.push({
+              id: nextId++,
+              name: baseName + " 각인석 " + rc.rate,
+              sideGroup: rc.rate,
+              domain: domain,
+              subLabel: domain + " · 각인석",
+              rate: rc.rate,
+              img: (imgMap && imgMap[rc.rate]) || "",
+              price: Math.round((basePrice * rc.priceMul) / 500) * 500,
+              stock: rc.stock,
+              icon: rc.icon
+            });
+          });
+        });
+      });
+      CONTRACTS.forEach(function (c) {
+        PRODUCTS.push({ id: nextId++, name: c.name, sideGroup: "계약서", domain: c.domain, subLabel: c.domain + " · 계약서", rate: "계약서", img: c.img, price: c.price, stock: c.stock, icon: c.icon });
+      });
+      PRODUCTS = PRODUCTS.concat([
+        { id: nextId++, name: "참나무 나뭇잎", sideGroup: "나뭇잎·원목", domain: "ALL", subLabel: "나뭇잎", rate: "", img: "", price: 1500, stock: 999, icon: "🍃" },
+        { id: nextId++, name: "벚꽃 나뭇잎", sideGroup: "나뭇잎·원목", domain: "ALL", subLabel: "나뭇잎", rate: "", img: "", price: 3000, stock: 500, icon: "🌸" },
+        { id: nextId++, name: "참나무 원목", sideGroup: "나뭇잎·원목", domain: "ALL", subLabel: "원목", rate: "", img: "", price: 2500, stock: 999, icon: "🪵" },
+        { id: nextId++, name: "어두운 참나무 원목", sideGroup: "나뭇잎·원목", domain: "ALL", subLabel: "원목", rate: "", img: "", price: 4000, stock: 400, icon: "🌲" }
+      ]);
+
+      var currentSide = "ALL", currentDomain = "ALL", pendingQty = {}, cart = {}, adminUnlocked = false, trimmedCache = {}, adminTab = "local", latestReceiptText = "";
+      PRODUCTS.forEach(function (p) { pendingQty[p.id] = 1; });
+
+      function getWebhook() { return localStorage.getItem(WEBHOOK_KEY) || DEFAULT_WEBHOOK_URL; }
+      function getSharedApi() { return localStorage.getItem(SHARED_API_KEY) || DEFAULT_SHARED_API_URL; }
+      function getOrders() {
+        try { return JSON.parse(localStorage.getItem(ORDERS_KEY) || "[]"); }
+        catch (e) { return []; }
+      }
+      function saveOrders(list) { localStorage.setItem(ORDERS_KEY, JSON.stringify(list)); }
+
+      function updateWebhookBadge() {
+        var el = document.getElementById("webhookStatus");
+        el.textContent = getWebhook().trim() ? "디스코드 웹훅 연결됨" : "웹훅 미설정(관리자에서 등록)";
+      }
+
+      function formatOrderReceiptText(o) {
+        var lines = o.items.map(function (i) {
+          return "- " + i.name + " x" + i.qty + " (" + i.subtotal.toLocaleString() + " G)";
+        }).join("\n");
+        return [
+          "[순삭상점 주문 확인서]",
+          "주문번호: " + o.id,
+          "일시: " + o.createdAt,
+          "주문자: " + o.buyer,
+          "품목:\n" + lines,
+          "총액: " + o.total.toLocaleString() + " G",
+          o.memo ? "요청사항: " + o.memo : ""
+        ].filter(Boolean).join("\n");
+      }
+
+      function openReceiptModal(order) {
+        var orders = order ? [order] : getOrders();
+        var body = document.getElementById("receiptBody");
+        if (!orders.length) {
+          body.innerHTML = "<p class='meta'>아직 주문 내역이 없습니다. 상품을 담고 주문하기를 눌러주세요.</p>";
+          latestReceiptText = "";
+        } else {
+          latestReceiptText = orders.slice(0, 5).map(formatOrderReceiptText).join("\n\n");
+          body.innerHTML = orders.slice(0, 5).map(function (o) {
+            var rows = o.items.map(function (i) {
+              return "<tr><td>" + i.name + "</td><td>" + i.qty + "개</td><td>" + i.subtotal.toLocaleString() + " G</td></tr>";
+            }).join("");
+            return (
+              '<div class="receipt-box">' +
+                '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
+                  '<strong>' + o.id + '</strong><span class="meta">' + o.createdAt + '</span>' +
+                '</div>' +
+                '<div style="margin-top:4px;">주문자: <strong>' + o.buyer + '</strong></div>' +
+                '<table class="receipt-table"><thead><tr><th>품목</th><th>수량</th><th>금액</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+                '<div style="display:flex;justify-content:space-between;"><strong>합계</strong><strong style="color:var(--accent);">' + o.total.toLocaleString() + ' G</strong></div>' +
+                (o.memo ? '<div class="meta" style="margin-top:6px;">요청사항: ' + o.memo + '</div>' : '') +
+              '</div>'
+            );
+          }).join("");
+        }
+        document.getElementById("receiptModal").classList.add("open");
+      }
+
+      function normalizeIconImages() {
+        document.querySelectorAll(".thumb-wrap img").forEach(function (img) {
+          var srcKey = img.getAttribute("src");
+          if (!srcKey) return;
+          if (trimmedCache[srcKey]) { img.src = trimmedCache[srcKey]; return; }
+          if (img.dataset.trimmed) return;
+          function process() {
+            try {
+              var w = img.naturalWidth, h = img.naturalHeight;
+              if (!w || !h) return;
+              var c = document.createElement("canvas");
+              c.width = w; c.height = h;
+              var ctx = c.getContext("2d");
+              ctx.drawImage(img, 0, 0);
+              var d = ctx.getImageData(0, 0, w, h), px = d.data;
+              var minX = w, minY = h, maxX = 0, maxY = 0, found = false;
+              for (var y = 0; y < h; y++) {
+                for (var x = 0; x < w; x++) {
+                  var i = (y * w + x) * 4;
+                  if (px[i + 3] > 20 && px[i] > 242 && px[i + 1] > 242 && px[i + 2] > 242) px[i + 3] = 0;
+                  else if (px[i + 3] > 20) {
+                    found = true;
+                    if (x < minX) minX = x; if (y < minY) minY = y;
+                    if (x > maxX) maxX = x; if (y > maxY) maxY = y;
+                  }
+                }
+              }
+              if (!found) return;
+              ctx.putImageData(d, 0, 0);
+              var cw = maxX - minX + 1, ch = maxY - minY + 1, size = Math.max(cw, ch);
+              var out = document.createElement("canvas");
+              out.width = size; out.height = size;
+              var octx = out.getContext("2d");
+              octx.imageSmoothingEnabled = false;
+              octx.drawImage(c, minX, minY, cw, ch, Math.floor((size - cw) / 2), Math.floor((size - ch) / 2), cw, ch);
+              var dataUrl = out.toDataURL("image/png");
+              trimmedCache[srcKey] = dataUrl;
+              img.dataset.trimmed = "1";
+              img.src = dataUrl;
+            } catch (e) {}
+          }
+          if (img.complete) process();
+          else img.addEventListener("load", process, { once: true });
+        });
+      }
+
+      function renderProducts() {
+        var q = document.getElementById("searchInput").value.trim().toLowerCase();
+        var stockOnly = document.getElementById("inStockOnly").checked;
+        var filtered = PRODUCTS.filter(function (p) {
+          var sideOk = currentSide === "ALL" || p.sideGroup === currentSide;
+          var domainOk = currentDomain === "ALL" || p.domain === currentDomain || p.domain === "ALL";
+          if (currentSide === "계약서" && currentDomain !== "ALL") domainOk = p.domain === currentDomain;
+          var stockOk = !stockOnly || p.stock > 0;
+          var qOk = !q || p.name.toLowerCase().indexOf(q) !== -1 || p.subLabel.toLowerCase().indexOf(q) !== -1;
+          return sideOk && domainOk && stockOk && qOk;
+        });
+        document.getElementById("countText").textContent = "전체 " + filtered.length + "개";
+        var grid = document.getElementById("productGrid");
+        if (!filtered.length) { grid.innerHTML = "<p class='meta'>조건에 맞는 상품이 없습니다.</p>"; return; }
+        grid.innerHTML = filtered.map(function (p) {
+          var qty = pendingQty[p.id] || 1;
+          var displaySrc = trimmedCache[p.img] || p.img;
+          var thumbHtml = p.img
+            ? '<img src="' + displaySrc + '" alt="' + p.name + '" onerror="this.style.display=\'none\';this.parentNode.insertAdjacentText(\'beforeend\',\'' + p.icon + '\');" />'
+            : p.icon;
+          return (
+            '<div class="card"><div><div class="thumb-wrap">' + (p.rate ? '<span class="rate-tag">' + p.rate + '</span>' : '') + thumbHtml + '</div>' +
+            '<div class="domain-label">' + p.subLabel + '</div><div class="item-name">' + p.name + '</div>' +
+            '<div class="price">' + p.price.toLocaleString() + ' G</div><div class="stock-dot">● 재고 ' + p.stock + '개</div></div>' +
+            '<div><div class="stepper"><button type="button" data-step="-1" data-id="' + p.id + '">-</button><span>' + qty + '</span><button type="button" data-step="1" data-id="' + p.id + '">+</button></div>' +
+            '<div class="quick-row"><button type="button" data-step="-10" data-id="' + p.id + '">-10</button><button type="button" data-step="10" data-id="' + p.id + '">+10</button><button type="button" data-max="1" data-id="' + p.id + '">MAX</button><button type="button" data-reset="1" data-id="' + p.id + '">초기화</button></div>' +
+            '<button type="button" class="add-cart-btn" data-add="' + p.id + '">장바구니 담기</button></div></div>'
+          );
+        }).join("");
+        normalizeIconImages();
+      }
+
+      function renderCart() {
+        var ids = Object.keys(cart), list = document.getElementById("cartList");
+        if (!ids.length) {
+          list.innerHTML = "<p class='meta'>장바구니가 비어 있어요.</p>";
+          document.getElementById("cartBadge").textContent = "0개";
+          document.getElementById("cartCount").textContent = "0개";
+          document.getElementById("cartTotal").textContent = "0 G";
+          return;
+        }
+        var count = 0, total = 0;
+        list.innerHTML = ids.map(function (idStr) {
+          var id = Number(idStr), qty = cart[id];
+          var p = PRODUCTS.find(function (x) { return x.id === id; });
+          var sub = p.price * qty; count += qty; total += sub;
+          return '<div class="cart-item"><div><strong>' + p.name + '</strong><br /><span class="meta">' + qty + '개 × ' + p.price.toLocaleString() + ' G</span></div><div style="text-align:right;"><div><strong>' + sub.toLocaleString() + ' G</strong></div><button type="button" data-remove="' + p.id + '" style="padding:2px 6px;font-size:11px;">삭제</button></div></div>';
+        }).join("");
+        document.getElementById("cartBadge").textContent = count + "개";
+        document.getElementById("cartCount").textContent = count + "개";
+        document.getElementById("cartTotal").textContent = total.toLocaleString() + " G";
+      }
+
+      document.querySelectorAll(".cat-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          currentSide = btn.getAttribute("data-side");
+          document.querySelectorAll(".cat-btn").forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          renderProducts();
+        });
+      });
+      document.querySelectorAll(".pill-btn[data-domain]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          currentDomain = btn.getAttribute("data-domain");
+          document.querySelectorAll(".pill-btn[data-domain]").forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          renderProducts();
+        });
+      });
+      document.getElementById("searchInput").addEventListener("input", renderProducts);
+      document.getElementById("inStockOnly").addEventListener("change", renderProducts);
+      document.getElementById("refreshStatusBtn").addEventListener("click", checkServerStatus);
+      document.getElementById("openReceiptBtn").addEventListener("click", function () { openReceiptModal(null); });
+      document.getElementById("closeReceiptBtn").addEventListener("click", function () { document.getElementById("receiptModal").classList.remove("open"); });
+      document.getElementById("printReceiptBtn").addEventListener("click", function () { window.print(); });
+      document.getElementById("copyReceiptBtn").addEventListener("click", async function () {
+        if (!latestReceiptText) return;
+        try { await navigator.clipboard.writeText(latestReceiptText); alert("주문 확인서를 복사했습니다."); }
+        catch (e) { alert("복사에 실패했습니다."); }
+      });
+
+      document.getElementById("productGrid").addEventListener("click", function (e) {
+        var btn = e.target.closest("button"); if (!btn) return;
+        var id = Number(btn.getAttribute("data-id") || btn.getAttribute("data-add"));
+        var item = PRODUCTS.find(function (p) { return p.id === id; }); if (!item) return;
+        if (btn.hasAttribute("data-step")) { pendingQty[id] = Math.max(1, Math.min(item.stock, (pendingQty[id] || 1) + Number(btn.getAttribute("data-step")))); renderProducts(); }
+        else if (btn.hasAttribute("data-max")) { pendingQty[id] = item.stock; renderProducts(); }
+        else if (btn.hasAttribute("data-reset")) { pendingQty[id] = 1; renderProducts(); }
+        else if (btn.hasAttribute("data-add")) { cart[id] = Math.min(item.stock, (cart[id] || 0) + (pendingQty[id] || 1)); renderCart(); }
+      });
+      document.getElementById("cartList").addEventListener("click", function (e) {
+        var btn = e.target.closest("button[data-remove]"); if (!btn) return;
+        delete cart[Number(btn.getAttribute("data-remove"))]; renderCart();
+      });
+
+      document.getElementById("submitOrderBtn").addEventListener("click", async function () {
+        var buyer = document.getElementById("buyerName").value.trim();
+        var memo = document.getElementById("buyerMemo").value.trim();
+        var ids = Object.keys(cart), resultEl = document.getElementById("orderResult");
+        if (!ids.length) { resultEl.textContent = "장바구니에 상품을 먼저 담아주세요."; return; }
+        if (!buyer) { resultEl.textContent = "인게임 닉네임 / 연락처를 입력해주세요."; return; }
+
+        var items = ids.map(function (idStr) {
+          var id = Number(idStr), qty = cart[id];
+          var p = PRODUCTS.find(function (x) { return x.id === id; });
+          return { name: p.name, qty: qty, subtotal: p.price * qty };
+        });
+        var total = items.reduce(function (acc, cur) { return acc + cur.subtotal; }, 0);
+        var order = { id: "ORD-" + Date.now().toString().slice(-6), createdAt: new Date().toLocaleString("ko-KR"), buyer: buyer, memo: memo, items: items, total: total };
+
+        var orders = getOrders(); orders.unshift(order); saveOrders(orders);
+
+        var webhook = getWebhook().trim();
+        var discordMsg = " (웹훅 미설정으로 다른 유저 주문은 디스코드에 전송되지 않음)";
+        if (webhook) {
+          try {
+            var res = await fetch(webhook, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ content: "🛒 **순삭상점 새 주문**\n```\n" + formatOrderReceiptText(order) + "\n```" })
+            });
+            discordMsg = res.ok ? " · 디스코드 전송 완료!" : " · 디스코드 전송 실패";
+          } catch (err) { discordMsg = " · 네트워크 오류로 디스코드 전송 실패"; }
+        }
+
+        var sharedApi = getSharedApi().trim();
+        if (sharedApi) {
+          try {
+            await fetch(sharedApi, { method: "POST", mode: "no-cors", body: JSON.stringify(order) });
+          } catch (e) {}
+        }
+
+        cart = {};
+        document.getElementById("buyerName").value = "";
+        document.getElementById("buyerMemo").value = "";
+        renderCart();
+        resultEl.textContent = "주문 완료(" + order.id + ")" + discordMsg;
+        openReceiptModal(order);
+        if (adminUnlocked && adminTab === "local") renderLocalOrders();
+      });
+
+      function renderLocalOrders() {
+        var orders = getOrders(), box = document.getElementById("ordersList");
+        if (!orders.length) { box.innerHTML = "<p class='meta'>이 브라우저에 저장된 주문이 없습니다.</p>"; return; }
+        box.innerHTML = orders.map(function (o) {
+          return '<div class="order-card"><div><strong>' + o.id + '</strong> · ' + o.createdAt + '</div><div>주문자: <strong>' + o.buyer + '</strong> · 총액: <strong>' + o.total.toLocaleString() + ' G</strong></div><div class="meta">' + o.items.map(function (i) { return i.name + ' x' + i.qty; }).join(", ") + '</div>' + (o.memo ? '<div class="meta">메모: ' + o.memo + '</div>' : '') + '</div>';
+        }).join("");
+      }
+
+      async function loadSharedOrders() {
+        var api = getSharedApi().trim(), box = document.getElementById("ordersList");
+        if (!api) { box.innerHTML = "<p class='meta'>공용 주문함 API URL이 설정되지 않았습니다. 디스코드 웹훅으로 다른 유저 주문을 받으세요.</p>"; return; }
+        box.innerHTML = "<p class='meta'>공용 주문함 불러오는 중...</p>";
+        try {
+          var res = await fetch(api + (api.indexOf("?") === -1 ? "?t=" : "&t=") + Date.now(), { cache: "no-store" });
+          var data = await res.json();
+          var list = Array.isArray(data) ? data : (data.orders || []);
+          if (!list.length) { box.innerHTML = "<p class='meta'>공용 주문함에 저장된 주문이 없습니다.</p>"; return; }
+          box.innerHTML = list.map(function (o) {
+            return '<div class="order-card"><div><strong>' + (o.id || "") + '</strong> · ' + (o.createdAt || "") + '</div><div>주문자: <strong>' + (o.buyer || "") + '</strong> · 총액: <strong>' + Number(o.total || 0).toLocaleString() + ' G</strong></div></div>';
+          }).join("");
+        } catch (e) {
+          box.innerHTML = "<p class='meta'>공용 주문함 조회에 실패했습니다. (CORS/URL 확인 필요)</p>";
+        }
+      }
+
+      document.getElementById("openAdminBtn").addEventListener("click", function () {
+        document.getElementById("adminModal").classList.add("open");
+        document.getElementById("webhookInput").value = getWebhook();
+        document.getElementById("sharedApiInput").value = getSharedApi();
+        var ov = getOverrides();
+        document.getElementById("overrideRwoot").value = ov.Rwoot;
+        document.getElementById("overrideAplei").value = ov.aplei;
+        if (adminUnlocked) {
+          document.getElementById("adminLock").style.display = "none";
+          document.getElementById("adminContent").style.display = "block";
+          if (adminTab === "shared") loadSharedOrders(); else renderLocalOrders();
+        }
+      });
+      document.getElementById("closeAdminBtn").addEventListener("click", function () { document.getElementById("adminModal").classList.remove("open"); });
+      document.getElementById("unlockAdminBtn").addEventListener("click", function () {
+        if (document.getElementById("adminPwInput").value !== ADMIN_PW) { alert("비밀번호가 틀렸습니다."); return; }
+        adminUnlocked = true;
+        document.getElementById("adminLock").style.display = "none";
+        document.getElementById("adminContent").style.display = "block";
+        renderLocalOrders();
+      });
+      document.getElementById("saveOverrideBtn").addEventListener("click", function () {
+        saveOverrides({ Rwoot: document.getElementById("overrideRwoot").value, aplei: document.getElementById("overrideAplei").value });
+        renderSellerBar(); alert("판매자 상태 설정이 저장되었습니다.");
+      });
+      document.getElementById("saveWebhookBtn").addEventListener("click", function () {
+        localStorage.setItem(WEBHOOK_KEY, document.getElementById("webhookInput").value.trim());
+        updateWebhookBadge(); alert("웹훅 URL이 저장되었습니다.");
+      });
+      document.getElementById("saveSharedApiBtn").addEventListener("click", function () {
+        localStorage.setItem(SHARED_API_KEY, document.getElementById("sharedApiInput").value.trim());
+        alert("공용 주문함 API URL이 저장되었습니다.");
+      });
+      document.getElementById("tabLocalOrders").addEventListener("click", function () {
+        adminTab = "local";
+        document.getElementById("tabLocalOrders").classList.add("active");
+        document.getElementById("tabSharedOrders").classList.remove("active");
+        renderLocalOrders();
+      });
+      document.getElementById("tabSharedOrders").addEventListener("click", function () {
+        adminTab = "shared";
+        document.getElementById("tabSharedOrders").classList.add("active");
+        document.getElementById("tabLocalOrders").classList.remove("active");
+        loadSharedOrders();
+      });
+      document.getElementById("clearOrdersBtn").addEventListener("click", function () {
+        if (!confirm("내 브라우저에 저장된 주문 내역을 모두 지울까요?")) return;
+        saveOrders([]); renderLocalOrders();
+      });
+
+      updateWebhookBadge();
+      renderSellerBar();
+      renderProducts();
+      renderCart();
+      checkServerStatus();
+      setInterval(checkServerStatus, 60000);
+    });
+  </script>
+</body>
+</html>
